@@ -1,0 +1,306 @@
+# https://ergogen.ceoloide.com
+# https://github.com/ergogen-footprints
+meta:
+  engine: 4.1.0
+units:
+  # Proxy Spacing Variables
+  kx: cx
+  ky: cy
+  # Padding Variables
+  px: kx + 3
+  py: ky + 3
+  # Defaults to M2 Screws
+  screwSize: 1
+points:
+  zones:
+    # The primary 6x4 key matrix
+    matrix:
+      # Fix placement on KiCAD sheet.
+      anchor:
+        shift: [40, -100]
+      # Choc spacing
+      key:
+        padding: 1ky
+        spread: 1kx
+      columns:
+        outer:
+          key:
+            column_net: P19
+        pinky:
+          key:
+            splay: -1
+            stagger: 0.15kx
+            spread: 1kx + 0.3
+            column_net: P18
+        ring:
+          key:
+            splay: -3
+            stagger: 0.35kx
+            spread: 1kx + 0.6
+            column_net: P15
+        middle:
+          key:
+            splay: -5
+            stagger: 0.25kx
+            spread: 1kx + 0.9
+            column_net: P14
+        index:
+          key:
+            splay: -4
+            stagger: -0.25kx
+            spread: 1kx + 0.5
+            column_net: P16
+        inner:
+          key:
+            splay: -2
+            stagger: -0.2kx
+            spread: 1kx + 0.4
+            column_net: P10
+      # Four main rows
+      rows:
+        bottom:
+          row_net: P7
+        home:
+          row_net: P6
+        top:
+          row_net: P5
+        num:
+          row_net: P4
+    # Thumb cluster
+    thumbs:
+      # Choc spacing
+      key:
+        padding: 1ky
+        spread: 1kx
+      # Place thumbs where the inner bottom key would go.
+      anchor:
+        ref: matrix_inner_bottom
+        shift: [-0.5 kx, -2.30 ky]
+      columns:
+        inner:
+          key:
+            splay: -5
+            column_net: P14
+          rows.lower.skip: true
+        middle:
+          key:
+            splay: -4
+            stagger: -1
+            spread: 1kx + 0.7
+            column_net: P16
+        outer:
+          key:
+            splay: -4
+            stagger: -1
+            spread: 1kx + 0.7
+            column_net: P10
+      rows:
+        lower:
+          row_net: P9
+        upper:
+          row_net: P8
+  # # Mirror keyboard halves with a moderate rotation.
+  # rotate: -15
+  # mirror: &mirror
+  #   ref: matrix_inner_num
+  #   distance: 2.1kx
+outlines:
+  # Pure key outline.
+  raw:
+    - what: rectangle
+      where: true
+      size: [px, py]
+  # Key outlines with 0.5mm removed to show key overlaps.
+  keys:
+    - what: rectangle
+      where: true
+      size: [kx-0.5,ky-0.5]
+  mounting:
+    - what: circle
+      radius: screwSize
+      where:
+        ref: [matrix_outer_num]
+        shift: [-0.5px,0.5py]
+    - what: circle
+      radius: screwSize
+      where:
+        ref: [matrix_outer_bottom]
+        shift: [-0.5px,-0.5py]
+    - what: circle
+      radius: screwSize
+      where:
+        ref: [matrix_middle_num]
+        shift: [0.0px,0.6py]
+    - what: circle
+      radius: screwSize
+      where:
+        ref: [matrix_middle_home]
+        shift: [0.45px,-0.2py]
+    - what: circle
+      radius: screwSize
+      where:
+        ref: [matrix_middle_bottom]
+        shift: [0.2px,-1.55py]
+    - what: circle
+      radius: screwSize
+      where:
+        ref: [matrix_inner_num]
+        shift: [1.6px,0.5py]
+    - what: circle
+      radius: screwSize
+      where:
+        ref: [thumbs_outer_upper]
+        shift: [0.55px,0.45py]
+    - what: circle
+      radius: screwSize
+      where:
+        ref: [thumbs_outer_lower]
+        shift: [0.5px,-0.5py]
+  # PCB board outline.
+  board:
+    - what: polygon
+      operation: stack
+      points:
+        - ref: matrix_outer_num
+          shift: [-0.7px,0.7py]
+        - ref: matrix_ring_num
+          shift: [-0.0px,0.9py]
+        - ref: matrix_middle_num
+          shift: [-0.0px,0.8py]
+        - ref: matrix_inner_num
+          shift: [1.8px,0.8py]
+        - ref: matrix_inner_bottom
+          shift: [1.8px,0.0py]
+        - ref: thumbs_outer_upper
+          shift: [0.7px,0.5py]
+        - ref: thumbs_outer_lower
+          shift: [0.7px,-0.7py]
+        - ref: thumbs_middle_lower
+          shift: [-0.5px,-0.7py]
+        - ref: thumbs_inner_upper
+          shift: [-0.5px,-0.7py]
+        - ref: matrix_index_bottom
+          shift: [-0.7px,-1.5py]
+        - ref: matrix_middle_bottom
+          shift: [-0.7px,-1.5py]
+        - ref: matrix_outer_bottom
+          shift: [-0.7px,-0.7py]
+      fillet: 5
+  # Combination preview showing outline and keys.
+  combo:
+    - name: board
+    - operation: subtract
+      name: keys
+  plate:
+    - name: board
+    - operation: subtract
+      name: mounting
+pcbs:
+  porta:
+    template: kicad8
+    outlines:
+      main:
+        outline: board
+    footprints:
+      choc_hotswap:
+        what: switch_choc_v1_v2
+        where: true
+        params:
+          reversible: true
+          choc_v2_support: false
+          include_keycap: true
+          from: "{{column_net}}"
+          to: "{{colrow}}"
+      diode:
+        what: diode_tht_sod123
+        where: true
+        params:
+          reversible: true
+          include_traces_vias: true
+          from: "{{colrow}}"
+          to: "{{row_net}}"
+        adjust:
+          shift: [0, -5]
+          rotate: 180
+      controller:
+        what: mcu_nice_nano
+        params:
+          reversible: true
+        where:
+          ref: matrix_inner_top
+          shift: [1.1px,0.3py]
+      battery_min:
+        what: pad
+        params:
+          text: "-"
+          net: GND
+        where:
+          ref: matrix_inner_home
+          shift: [1.05px,0.25py]
+      battery_plus:
+        what: pad
+        params:
+          text: "+"
+          net: BAT_P
+        where:
+          ref: matrix_inner_home
+          shift: [1.15px,0.25py]
+          rotate: 180
+      power:
+        what: power_switch_smd_side
+        params:
+          reversible: true
+          from: RAW
+          to: BAT_P
+        where:
+          ref: matrix_inner_home
+          shift: [1.35px,-0.1py]
+          rotate: -90
+      reset:
+        what: reset_switch_smd_side
+        params:
+          reversible: true
+        where:
+          ref: matrix_inner_home
+          shift: [0.85px,-0.1py]
+      hole1:
+        what: mounting_hole_npth
+        where:
+          ref: [matrix_outer_num]
+          shift: [-0.5px,0.5py]
+      hole2:
+        what: mounting_hole_npth
+        where:
+          ref: [matrix_outer_bottom]
+          shift: [-0.5px,-0.5py]
+      hole3:
+        what: mounting_hole_npth
+        where:
+          ref: [matrix_middle_num]
+          shift: [0.0px,0.6py]
+      hole4:
+        what: mounting_hole_npth
+        where:
+          ref: [matrix_middle_home]
+          shift: [0.45px,-0.2py]
+      hole5:
+        what: mounting_hole_npth
+        where:
+          ref: [matrix_middle_bottom]
+          shift: [0.2px,-1.55py]
+      hole6:
+        what: mounting_hole_npth
+        where:
+          ref: [matrix_inner_num]
+          shift: [1.6px,0.5py]
+      hole7:
+        what: mounting_hole_npth
+        where:
+          ref: [thumbs_outer_upper]
+          shift: [0.55px,0.45py]
+      hole8:
+        what: mounting_hole_npth
+        where:
+          ref: [thumbs_outer_lower]
+          shift: [0.5px,-0.5py]
+
